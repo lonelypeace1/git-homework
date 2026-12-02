@@ -1,0 +1,36 @@
+package simple_sql
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+)
+
+func AllRows(ctx context.Context, conn *pgx.Conn) ([]Book, error) {
+	sqlQuery := `
+	SELECT id, title, author, review, data_release, is_read, book_start, book_finish
+	FROM books
+	ORDER BY id ASC;
+	`
+
+	rows, err := conn.Query(ctx, sqlQuery)
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	books := make([]Book, 0)
+
+	for rows.Next() {
+		var book Book
+		err := rows.Scan(&book.ID, &book.Title, &book.Author, &book.Review, &book.DataRelease, &book.IsRead, &book.BookStart, &book.BookFinish)
+		if err != nil {
+			return nil, err
+		}
+
+		books = append(books, book)
+	}
+
+	return books, nil
+}
